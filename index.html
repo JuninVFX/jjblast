@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#050510">
+    <title>JJ BLAST - By JuninVFX</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="overlay">
+        <div class="loader-container">
+            <div class="loader"></div>
+            <h2 class="loading-text">CARREGANDO...</h2>
+            <p class="loading-sub">Preparando experiência JJ Blast</p>
+        </div>
+    </div>
+
+    <!-- UI Layer -->
+    <div id="ui-layer">
+        <div class="hud-top">
+            <div class="score-box">
+                <div class="score-label">SCORE</div>
+                <div class="score-value" id="score-display">0</div>
+            </div>
+            <div class="score-box" id="lives-box">
+                <div class="score-label">VIDAS</div>
+                <div class="score-value" id="lives-display">❤️❤️❤️</div>
+            </div>
+            <div class="score-box">
+                <div class="score-label">BEST</div>
+                <div class="score-value best-score" id="best-display">0</div>
+            </div>
+        </div>
+        <div id="combo-display" class="hidden"></div>
+        <div id="network-status"></div>
+    </div>
+
+    <!-- Timer Display (Time Attack) -->
+    <div id="timer-display" class="hidden">⏱️ 60s</div>
+
+    <!-- Mode Indicator -->
+    <div id="mode-indicator">🎮 Clássico</div>
+
+    <!-- Game Container -->
+    <main id="game-container">
+        <div id="grid-board"></div>
+        <div id="piece-dock">
+            <div class="dock-slot" id="slot-0"></div>
+            <div class="dock-slot" id="slot-1"></div>
+            <div class="dock-slot" id="slot-2"></div>
+        </div>
+    </main>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="overlay hidden">
+        <h1 class="glitch" data-text="JJ BLAST">JJ BLAST</h1>
+        <p class="subtitle">By JuninVFX</p>
+        
+        <!-- Mode Selection -->
+        <div class="mode-selection">
+            <h3 style="color: var(--neon-blue); margin-bottom: 15px;">ESCOLHA O MODO</h3>
+            <div class="mode-buttons">
+                <button class="mode-btn" onclick="selectGameMode('classic')" style="border-color: var(--neon-blue);">
+                    🎮 Clássico
+                </button>
+                <button class="mode-btn" onclick="selectGameMode('zen')" style="border-color: var(--neon-green);">
+                    🧘 Zen
+                </button>
+                <button class="mode-btn" onclick="selectGameMode('time_attack')" style="border-color: var(--neon-yellow);">
+                    ⏱️ Time Attack
+                </button>
+                <button class="mode-btn" onclick="selectGameMode('survival')" style="border-color: var(--neon-pink);">
+                    🛡️ Survival
+                </button>
+            </div>
+            <p id="selected-mode-text" style="color: var(--neon-green); margin-top: 10px; font-size: 0.9rem;">
+                Modo atual: 🎮 Clássico
+            </p>
+        </div>
+
+        <input type="text" id="player-name" placeholder="SEU NOME" maxlength="10">
+        <button id="btn-start" class="btn-neon">START GAME</button>
+        
+        <div class="leaderboard-mini">
+            <h3>🏆 TOP PLAYERS</h3>
+            <ul id="leaderboard-list"></ul>
+        </div>
+        
+        <div class="stats-preview">
+            <p>🎮 Partidas: <span id="stats-games">0</span></p>
+            <p>🏆 Melhor Score: <span id="stats-best">0</span></p>
+            <p id="rank-display">🏅 Bronze</p>
+        </div>
+        
+        <button id="btn-daily-reward" class="btn-neon" style="margin-top: 15px; padding: 10px 20px; font-size: 0.9rem;">🎁 RECOMPENSA DIÁRIA</button>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="game-over-screen" class="overlay hidden">
+        <h2 class="title-gameover">GAME OVER</h2>
+        <div class="score-summary">
+            <span class="label">FINAL SCORE</span>
+            <span class="value" id="final-score">0</span>
+        </div>
+        <div class="stats-summary">
+            <p>🔥 Melhor Combo: <span id="stats-combo">0</span></p>
+            <p>💎 Linhas Limpas: <span id="stats-lines">0</span></p>
+            <p>🎮 Modo: <span id="stats-mode">Clássico</span></p>
+        </div>
+        <div class="game-over-buttons">
+            <button id="btn-retry" class="btn-neon">TRY AGAIN</button>
+            <button id="btn-back-menu" class="btn-secondary">🏠 VOLTAR AO MENU</button>
+            <button id="btn-share" class="btn-secondary">SHARE</button>
+        </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="panel hidden">
+        <h3>⚙️ CONFIGURAÇÕES</h3>
+        <div class="setting-item">
+            <span>🔊 Som</span>
+            <div class="setting-toggle" id="toggle-sound" onclick="toggleSetting('sound')"></div>
+        </div>
+        <div class="setting-item">
+            <span>📳 Vibração</span>
+            <div class="setting-toggle" id="toggle-vibration" onclick="toggleSetting('vibration')"></div>
+        </div>
+        <div class="setting-item">
+            <span>✨ Partículas</span>
+            <div class="setting-toggle" id="toggle-particles" onclick="toggleSetting('particles')"></div>
+        </div>
+        <div class="setting-item">
+            <span>🎵 Música</span>
+            <div class="setting-toggle" id="toggle-music" onclick="toggleSetting('music')"></div>
+        </div>
+        <button class="btn-secondary" onclick="togglePanel('settings-panel')" style="width:100%; margin-top:20px;">FECHAR</button>
+    </div>
+
+    <!-- Badges Panel -->
+    <div id="badges-panel" class="panel hidden">
+        <h3>🏆 CONQUISTAS</h3>
+        <div id="badges-list"></div>
+        <button class="btn-secondary" onclick="togglePanel('badges-panel')" style="width:100%; margin-top:20px;">FECHAR</button>
+    </div>
+
+    <!-- Themes Panel -->
+    <div id="themes-panel" class="panel hidden">
+        <h3>🎨 TEMAS</h3>
+        <div id="themes-list"></div>
+        <button class="btn-secondary" onclick="togglePanel('themes-panel')" style="width:100%; margin-top:20px;">FECHAR</button>
+    </div>
+
+    <!-- Header Buttons -->
+    <div class="header-buttons">
+        <button class="icon-btn" onclick="togglePanel('themes-panel')" title="Temas">🎨</button>
+        <button class="icon-btn" onclick="togglePanel('badges-panel')" title="Conquistas">🏆</button>
+        <button class="icon-btn" onclick="togglePanel('settings-panel')" title="Configurações">⚙️</button>
+    </div>
+
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Audio Elements -->
+    <audio id="bgm-mp3" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Game Script -->
+    <script src="game.js"></script>
+
+</body>
+</html>
